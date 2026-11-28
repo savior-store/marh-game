@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140b2e">
+<title>ألعاب مرح</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#140b2e; --card:#241856; --card2:#2d1e69;
+  --gold:#ffc53d; --green:#3ddc97; --red:#ff5c7a; --blue:#4dabf7;
+  --purple:#b47cff; --text:#f2e9ff; --dim:#a99ccc;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:"Segoe UI",Tahoma,-apple-system,"Noto Naskh Arabic",sans-serif;
+  background:radial-gradient(circle at 50% 0%,#2a1b5e 0%,var(--bg) 60%);
+  color:var(--text);display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  user-select:none;-webkit-user-select:none;
+}
+#app{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:16px;
+  opacity:0;pointer-events:none;transition:opacity .3s ease;overflow-y:auto}
+.screen.on{opacity:1;pointer-events:auto}
+
+.pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;
+  font-size:14px;font-weight:700;font-family:inherit;color:var(--text)}
+#souls-pill{border-color:rgba(180,124,255,.45);background:rgba(180,124,255,.14);cursor:pointer}
+#souls-pill.pulse{animation:pop .55s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ---------- الرئيسية ---------- */
+#home{align-items:center;justify-content:center;text-align:center;gap:6px}
+.logo-wrap{position:relative;margin-bottom:6px}
+.logo{font-size:42px;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,#ffd166,#ff8fab,#b47cff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 16px rgba(180,124,255,.55))}
+.logo-sub{font-size:13px;color:var(--dim);margin-top:4px}
+.spark{position:absolute;font-size:18px;opacity:.9;animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(14deg)}}
+
+.btn{width:100%;max-width:340px;border:none;border-radius:16px;padding:15px 20px;
+  font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#7c4dff,#b47cff);
+  box-shadow:0 6px 22px rgba(124,77,255,.42);transition:transform .12s;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;
+  border:1px solid rgba(255,255,255,.14);font-weight:700}
+.btn.small{padding:11px 16px;font-size:14px;max-width:none;width:auto;border-radius:12px}
+.menu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:10px}
+.credit{margin-top:auto;padding-top:16px;font-size:12px;color:var(--dim);text-align:center;width:100%}
+.credit b{color:var(--gold);font-weight:800}
+
+/* ---------- اللعب ---------- */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;margin-bottom:8px}
+.hud .left{display:flex;gap:6px;align-items:center}
+.bar-wrap{height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;flex-shrink:0}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--gold));
+  border-radius:99px;transition:width .4s ease}
+
+.qbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:13px;min-height:0;padding:8px 0}
+.cat-tag{align-self:flex-start;font-size:11px;font-weight:800;padding:4px 11px;border-radius:99px;
+  background:rgba(77,171,247,.16);color:var(--blue);border:1px solid rgba(77,171,247,.34)}
+.qtext{font-size:20px;font-weight:800;line-height:1.55;text-align:center;padding:0 2px}
+.opts{display:flex;flex-direction:column;gap:9px;width:100%}
+.opt{width:100%;text-align:right;padding:14px 15px;border-radius:14px;font-size:15.5px;
+  font-weight:700;font-family:inherit;color:var(--text);cursor:pointer;
+  background:var(--card);border:2px solid rgba(255,255,255,.09);
+  transition:transform .1s,background .2s,border-color .2s,opacity .3s;
+  display:flex;align-items:center;gap:10px;line-height:1.4}
+.opt .num{width:25px;height:25px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.1);
+  display:grid;place-items:center;font-size:12px;font-weight:800}
+.opt:active{transform:scale(.975)}
+.opt.correct{background:rgba(61,220,151,.2);border-color:var(--green)}
+.opt.correct .num{background:var(--green);color:#062}
+.opt.wrong{background:rgba(255,92,122,.18);border-color:var(--red)}
+.opt.wrong .num{background:var(--red)}
+.opt.dim{opacity:.32}
+
+.helps{display:flex;justify-content:center;gap:10px;flex-shrink:0;padding-top:4px}
+.help{width:64px;height:58px;border-radius:16px;border:2px solid rgba(180,124,255,.32);
+  background:rgba(180,124,255,.11);color:var(--text);font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .1s,opacity .25s}
+.help:active{transform:scale(.92)}
+.help .e{font-size:19px;line-height:1}
+.help .lbl{font-size:9.5px;font-weight:800;color:var(--purple)}
+.help:disabled{opacity:.3;pointer-events:none}
+
+#hint-bar{margin-top:2px;padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:700;
+  background:rgba(255,197,61,.13);border:1px solid rgba(255,197,61,.32);color:#ffe0a3;
+  display:none;line-height:1.5}
+#hint-bar.on{display:block;animation:slidedown .3s ease}
+@keyframes slidedown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ---------- النتيجة ---------- */
+#result{align-items:center;justify-content:center;text-align:center;gap:14px}
+.res-icon{font-size:62px;line-height:1;animation:pop .6s ease}
+.res-title{font-size:25px;font-weight:900;line-height:1.35}
+.res-sub{font-size:14.5px;color:var(--dim);line-height:1.75;max-width:310px}
+
+/* ---------- نافذة ---------- */
+#modal{position:absolute;inset:0;background:rgba(8,4,20,.84);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+#modal.on{display:flex;animation:fadein .22s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal-card{background:linear-gradient(160deg,var(--card2),var(--card));
+  border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:24px 20px;
+  width:100%;max-width:330px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  max-height:85vh;overflow-y:auto}
+.modal-card h3{font-size:19px;margin-bottom:10px}
+.modal-card p{font-size:14px;color:var(--dim);line-height:1.7;margin-bottom:16px}
+.souls-big{font-size:56px;font-weight:900;color:var(--purple);
+  text-shadow:0 0 28px rgba(180,124,255,.65);line-height:1}
+.souls-of{font-size:20px;color:var(--dim)}
+.timer{font-size:14.5px;font-weight:800;color:var(--green)}
+.soul-row{display:flex;gap:9px;justify-content:center;margin:14px 0}
+.soul-slot{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:18px}
+.soul-slot.has{background:rgba(180,124,255,.24);border-color:rgba(180,124,255,.55);
+  box-shadow:0 0 14px rgba(180,124,255,.35)}
+.fly{position:fixed;font-size:26px;pointer-events:none;z-index:99;
+  animation:flyup .9s ease-out forwards}
+@keyframes flyup{from{opacity:1;transform:translate(-50%,0) scale(1)}
+  to{opacity:0;transform:translate(-50%,-70px) scale(1.5)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ================= الرئيسية ================= -->
+<section class="screen on" id="home">
+  <div class="logo-wrap">
+    <span class="spark" style="top:-10px;right:-20px">✨</span>
+    <span class="spark" style="bottom:4px;left:-24px;animation-delay:1.1s">⭐</span>
+    <div class="logo">ألعاب مرح</div>
+    <div class="logo-sub">أسئلة ثقافة عامة… وتحدّي ممتع</div>
+  </div>
+
+  <div class="menu">
+    <button class="btn" id="btn-play">▶️ ابدأ اللعب</button>
+    <button class="btn ghost" id="btn-souls">🕯️ أرواحي <span id="home-souls">3</span></button>
+    <button class="btn ghost" id="btn-howto">❓ كيف ألعب</button>
+    <button class="btn ghost" id="btn-best">🏆 سجلّي</button>
+  </div>
+
+  <div class="credit">تصميم <b>أبو حسن (علي عباس)</b></div>
+</section>
+
+<!-- ================= اللعب ================= -->
+<section class="screen" id="play">
+  <div class="hud">
+    <div class="left">
+      <div class="pill"><span>🎯</span><span id="score">0</span></div>
+      <button class="pill" id="souls-pill"><span>🕯️</span><span id="play-souls">3</span></button>
+    </div>
+    <span id="qnum" style="font-size:12px;color:var(--dim);font-weight:800">1/10</span>
+  </div>
+  <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+
+  <div class="qbox">
+    <span class="cat-tag" id="cat">عام</span>
+    <div class="qtext" id="qtext">…</div>
+    <div class="opts" id="opts"></div>
+    <div id="hint-bar"></div>
+  </div>
+
+  <div class="helps">
+    <button class="help" id="h-5050" aria-label="احذف جوابين">
+      <span class="e">✂️</span><span class="lbl">حذف جوابين</span>
+    </button>
+    <button class="help" id="h-hint" aria-label="تلميح">
+      <span class="e">💡</span><span class="lbl">تلميح</span>
+    </button>
+    <button class="help" id="h-skip" aria-label="تخطي السؤال">
+      <span class="e">⏭️</span><span class="lbl">تخطي</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= النتيجة ================= -->
+<section class="screen" id="result">
+  <div class="res-icon" id="res-icon">🎉</div>
+  <div class="res-title" id="res-title">أحسنت!</div>
+  <div class="res-sub" id="res-sub">…</div>
+  <div class="menu" style="margin-top:4px">
+    <button class="btn" id="btn-again">🔄 العب مرة أخرى</button>
+    <button class="btn ghost" id="btn-home">🏠 القائمة الرئيسية</button>
+  </div>
+  <div class="credit">تصميم <b>أبو حسن (علي عباس)</b></div>
+</section>
+
+<div id="modal"><div class="modal-card" id="modal-card"></div></div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+(function(){
+"use strict";
+
+var HOUR = 3600 * 1000;
+var MAX_SOULS = 5;
+var START_SOULS = 3;
+var ROUND_LEN = 10;
+var KEY = 'marh.souls.v1';
+
+// ---------- تخزين ----------
+var S = load();
+
+function load(){
+  var d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ d = {}; }
+  var now = Date.now();
+  var st = {
+    souls: typeof d.souls === 'number' ? d.souls : START_SOULS,
+    lastSoul: typeof d.lastSoul === 'number' ? d.lastSoul : now,
+    best: d.best || 0,
+    played: d.played || 0,
+    answered: d.answered || 0,
+    correctLifetime: d.correctLifetime || 0
+  };
+  if (st.souls > MAX_SOULS) st.souls = MAX_SOULS;
+  regen(st, now);
+  return st;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+// روح كل ساعة
+function regen(st, now){
+  if (st.souls >= MAX_SOULS){ st.lastSoul = now; return false; }
+  if (now < st.lastSoul){ st.lastSoul = now; return false; }
+  var gained = Math.floor((now - st.lastSoul) / HOUR);
+  if (gained > 0){
+    st.souls = Math.min(MAX_SOULS, st.souls + gained);
+    st.lastSoul = Math.min(now, st.lastSoul + gained * HOUR);
+    if (st.souls >= MAX_SOULS) st.lastSoul = now;
+    return true;
+  }
+  return false;
+}
+function msToNext(){
+  if (S.souls >= MAX_SOULS) return 0;
+  var el = Date.now() - S.lastSoul;
+  var left = HOUR - (el % HOUR);
+  return left;
+}
+function fmt(ms){
+  var t = Math.max(0, Math.ceil(ms / 1000));
+  var m = Math.floor(t / 60), s = t % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+// ---------- مساعدات ----------
+var $ = function(id){ return document.getElementById(id); };
+var elHome = $('home'), elPlay = $('play'), elResult = $('result');
+function show(n){
+  [elHome, elPlay, elResult].forEach(function(e){ e.classList.remove('on'); });
+  ({home:elHome, play:elPlay, result:elResult})[n].classList.add('on');
+}
+
+function refresh(){
+  var gained = regen(S, Date.now());
+  save();
+  $('home-souls').textContent = S.souls;
+  $('play-souls').textContent = S.souls;
+  if (gained){
+    var p = $('souls-pill');
+    p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse');
+  }
+  var has = S.souls > 0;
+  $('h-5050').disabled = !has;
+  $('h-hint').disabled = !has;
+  $('h-skip').disabled = !has;
+}
+
+// ---------- صوت ----------
+var AC = null;
+function beep(freq, dur, type){
+  try{
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    o.connect(g); g.connect(AC.destination);
+    g.gain.setValueAtTime(0.0001, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.12, AC.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+function buzz(){ try{ if (navigator.vibrate) navigator.vibrate(12); }catch(e){} }
+
+function pop(text, x, y){
+  var d = document.createElement('div');
+  d.className = 'fly'; d.textContent = text;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 950);
+}
+
+// ---------- الحالة ----------
+var G = null;
+
+function shuffle(a){
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function startRound(){
+  var pool = shuffle(window.BANK.slice()).slice(0, ROUND_LEN);
+  G = { idx:-1, score:0, streak:0, bestStreak:0, correct:0, qs:pool, locked:false, used:{a:0,b:0,c:0} };
+  S.played++;
+  save();
+  show('play');
+  $('score').textContent = '0';
+  nextQ();
+  refresh();
+}
+
+function nextQ(){
+  G.idx++;
+  G.locked = false;
+  $('hint-bar').classList.remove('on');
+  $('hint-bar').textContent = '';
+  if (G.idx >= G.qs.length){ endRound(); return; }
+
+  var q = G.qs[G.idx];
+  $('cat').textContent = q.cat;
+  $('qtext').textContent = q.q;
+  $('qnum').textContent = (G.idx + 1) + '/' + G.qs.length;
+  $('bar').style.width = (G.idx / G.qs.length * 100) + '%';
+
+  var box = $('opts');
+  box.innerHTML = '';
+  var order = shuffle([0,1,2,3]);
+  order.forEach(function(orig, i){
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.setAttribute('data-orig', orig);
+    var n = document.createElement('span'); n.className = 'num'; n.textContent = (i + 1);
+    var t = document.createElement('span'); t.textContent = q.a[orig];
+    b.appendChild(n); b.appendChild(t);
+    b.addEventListener('click', function(){ answer(b, orig, q); });
+    box.appendChild(b);
+  });
+}
+
+function answer(btn, orig, q){
+  if (G.locked) return;
+  G.locked = true;
+  var ok = (orig === q.c);
+  var kids = Array.prototype.slice.call($('opts').children);
+
+  kids.forEach(function(b){
+    var o = Number(b.getAttribute('data-orig'));
+    b.style.pointerEvents = 'none';
+    if (o === q.c) b.classList.add('correct');
+    else if (b === btn) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  S.answered++;
+  if (ok){
+    G.correct++;
+    G.streak++;
+    if (G.streak > G.bestStreak) G.bestStreak = G.streak;
+    var bonus = G.streak >= 3 ? 50 : 0;
+    G.score += 100 + bonus;
+    S.correctLifetime++;
+    $('score').textContent = G.score;
+    beep(660, 0.12);
+    if (bonus) setTimeout(function(){ beep(880, 0.16); }, 90);
+    if (G.streak >= 3) pop('🔥 +' + (100 + bonus), window.innerWidth / 2, window.innerHeight * 0.35);
+  } else {
+    G.streak = 0;
+    beep(180, 0.22, 'square');
+    buzz();
+  }
+  save();
+
+  setTimeout(function(){ if (G) nextQ(); }, ok ? 720 : 1250);
+}
+
+// ---------- المساعدات (تكلف روحاً) ----------
+function spendSoul(){
+  if (S.souls <= 0){
+    openSouls(true);
+    return false;
+  }
+  S.souls--;
+  save();
+  refresh();
+  return true;
+}
+
+function use5050(){
+  if (!G || G.locked) return;
+  if (!spendSoul()) return;
+  var q = G.qs[G.idx];
+  var wrong = Array.prototype.slice.call($('opts').children).filter(function(b){
+    return Number(b.getAttribute('data-orig')) !== q.c;
+  });
+  shuffle(wrong).slice(0, 2).forEach(function(b){
+    b.classList.add('dim');
+    b.style.pointerEvents = 'none';
+  });
+  G.used.a++;
+  beep(520, 0.1);
+}
+
+function useHint(){
+  if (!G || G.locked) return;
+  var q = G.qs[G.idx];
+  if (!spendSoul()) return;
+  var bar = $('hint-bar');
+  bar.textContent = '💡 ' + (q.h || 'لا يوجد تلميح لهذا السؤال');
+  bar.classList.add('on');
+  G.used.b++;
+  beep(740, 0.1);
+}
+
+function useSkip(){
+  if (!G || G.locked) return;
+  if (!spendSoul()) return;
+  G.locked = true;
+  G.used.c++;
+  beep(400, 0.1);
+  setTimeout(function(){ if (G) nextQ(); }, 220);
+}
+
+// ---------- نهاية ----------
+function endRound(){
+  var total = G.qs.length;
+  var pct = Math.round(G.correct / total * 100);
+  var icon = '💪', title = 'لا بأس، حاول مرة أخرى';
+  if (pct === 100){ icon = '👑'; title = 'مثالي! لا شيء يفوتك'; }
+  else if (pct >= 80){ icon = '🎉'; title = 'ممتاز!'; }
+  else if (pct >= 60){ icon = '👍'; title = 'جيد جداً'; }
+  else if (pct >= 40){ icon = '🙂'; title = 'ليس سيئاً'; }
+
+  var rec = false;
+  if (G.score > S.best){ S.best = G.score; rec = true; }
+  save();
+
+  $('res-icon').textContent = icon;
+  $('res-title').textContent = title + (rec ? ' — رقم قياسي جديد!' : '');
+  $('res-sub').innerHTML =
+    'أجبت صح على <b style="color:var(--green)">' + G.correct + '</b> من ' + total + '<br>' +
+    'نتيجة الجولة: <b style="color:var(--gold)">' + G.score + '</b> نقطة<br>' +
+    'أطول سلسلة: <b style="color:#ff9f43">' + G.bestStreak + ' 🔥</b><br>' +
+    'أفضل نتيجة: <b style="color:var(--purple)">' + S.best + '</b>';
+  show('result');
+  refresh();
+  if (pct >= 80) setTimeout(function(){ beep(880, 0.14); setTimeout(function(){ beep(1100, 0.2); }, 130); }, 150);
+}
+
+// ---------- نوافذ ----------
+function openModal(html){
+  $('modal-card').innerHTML = html;
+  $('modal').classList.add('on');
+}
+function closeModal(){ $('modal').classList.remove('on'); }
+
+var soulTimer = null;
+function openSouls(short){
+  function draw(){
+    var ms = msToNext();
+    var slots = '';
+    for (var i = 0; i < MAX_SOULS; i++){
+      slots += '<div class="soul-slot' + (i < S.souls ? ' has' : '') + '">' +
+        (i < S.souls ? '🕯️' : '') + '</div>';
+    }
+    openModal(
+      '<h3>أرواحي</h3>' +
+      '<div class="souls-big">' + S.souls + '<span class="souls-of">/' + MAX_SOULS + '</span></div>' +
+      '<div class="soul-row">' + slots + '</div>' +
+      '<p>' +
+      (short ? '<b style="color:var(--red)">نفدت أرواحك!</b><br>' : '') +
+      'كل مساعدة تحتاج روحاً واحدة:<br>✂️ حذف جوابين &nbsp;·&nbsp; 💡 تلميح &nbsp;·&nbsp; ⏭️ تخطي<br><br>' +
+      (S.souls < MAX_SOULS
+        ? 'الروح القادمة بعد <span class="timer">' + fmt(ms) + '</span>'
+        : '<span class="timer">مخزونك ممتلئ ✔</span>') +
+      '</p>' +
+      '<button class="btn small" style="width:100%" onclick="MF.close()">حسناً</button>'
+    );
+  }
+  draw();
+  if (soulTimer) clearInterval(soulTimer);
+  soulTimer = setInterval(function(){
+    if (!$('modal').classList.contains('on')){ clearInterval(soulTimer); soulTimer = null; return; }
+    var had = S.souls;
+    regen(S, Date.now());
+    if (S.souls !== had){ save(); refresh(); }
+    draw();
+  }, 1000);
+}
+
+window.MF = {
+  close: function(){ closeModal(); },
+  play: function(){ closeModal(); startRound(); }
+};
+
+// ---------- ربط ----------
+$('btn-play').addEventListener('click', startRound);
+$('btn-souls').addEventListener('click', function(){ openSouls(false); });
+$('souls-pill').addEventListener('click', function(){ openSouls(true); });
+
+$('btn-howto').addEventListener('click', function(){
+  openModal(
+    '<h3>كيف ألعب</h3>' +
+    '<p style="text-align:right;color:var(--text)">' +
+    '🎯 في كل جولة <b>10 أسئلة</b> من تصنيفات متنوعة.<br><br>' +
+    '✅ كل جواب صحيح = <b>100 نقطة</b>.<br>' +
+    '🔥 ثلاثة صح متتالية = <b>+50 نقطة</b> لكل جواب بعدها.<br><br>' +
+    '🕯️ <b>الأرواح</b> هي مساعداتك: تزيد <b>روح كل ساعة</b> (حتى ' + MAX_SOULS + ').<br>' +
+    '✂️ حذف جوابين &nbsp;·&nbsp; 💡 تلميح &nbsp;·&nbsp; ⏭️ تخطي — كل واحدة بروح.<br><br>' +
+    '⚡ اللعب مجاني ولا يحتاج أرواح، فاستخدمها وقت الحاجة فقط.' +
+    '</p>' +
+    '<button class="btn small" style="width:100%" onclick="MF.close()">فهمت</button>'
+  );
+});
+
+$('btn-best').addEventListener('click', function(){
+  var acc = S.answered ? Math.round(S.correctLifetime / S.answered * 100) : 0;
+  openModal(
+    '<div style="font-size:44px;margin-bottom:8px">🏆</div>' +
+    '<h3>سجلّي</h3>' +
+    '<p style="color:var(--text)">' +
+    'أفضل نتيجة: <b style="color:var(--gold);font-size:20px">' + S.best + '</b><br>' +
+    'جولات لعبتها: <b style="color:var(--blue)">' + S.played + '</b><br>' +
+    'أسئلة أجبتها: <b style="color:var(--blue)">' + S.answered + '</b><br>' +
+    'دقة إجاباتك: <b style="color:var(--green)">' + acc + '%</b>' +
+    '</p>' +
+    '<button class="btn small" style="width:100%" onclick="MF.close()">إغلاق</button>'
+  );
+});
+
+$('btn-again').addEventListener('click', startRound);
+$('btn-home').addEventListener('click', function(){ G = null; show('home'); refresh(); });
+
+$('h-5050').addEventListener('click', use5050);
+$('h-hint').addEventListener('click', useHint);
+$('h-skip').addEventListener('click', useSkip);
+
+$('modal').addEventListener('click', function(e){ if (e.target === $('modal')) closeModal(); });
+
+setInterval(function(){
+  var had = S.souls;
+  regen(S, Date.now());
+  if (S.souls !== had){ save(); refresh(); }
+}, 5000);
+
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+
+refresh();
+window.__marhReady = true;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.NoTitleBar">
+        <item name="android:windowBackground">#140B2E</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+</resources>
